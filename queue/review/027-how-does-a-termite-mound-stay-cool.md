@@ -50,3 +50,4 @@ Most people think a termite mound is just a pile of dirt. It's actually one of t
 
 Bracketed markers removed by the cleaner: 0.
 
+Video: https://youtu.be/tcbG35p9G0w
