@@ -159,5 +159,12 @@
     "narrative_structure": "myth-busting: structure around correcting a series of common misconceptions",
     "outro_treatment": "direct question to the audience inviting a comment",
     "visual_treatment": "stock-footage-led: maximize real subject footage, keep abstract/diagram prompts to the bare minimum needed"
+  },
+  {
+    "niche": "science",
+    "intro_style": "myth-busting: open by stating a common belief, then say it's wrong",
+    "narrative_structure": "process-walkthrough: explain a mechanism or system step by step, in the order it actually operates",
+    "outro_treatment": "reflective wrap-up connecting the specific fact to a bigger idea",
+    "visual_treatment": "diagram-and-data: lean into the upper end of the allowed abstract/diagram prompt ratio - more anatomical diagrams, data visualizations, and explanatory graphics than usual"
   }
 ]
