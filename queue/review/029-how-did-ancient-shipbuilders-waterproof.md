@@ -63,3 +63,4 @@ How did ancient sailors stop their wooden ships from sinking? Here's the problem
 
 Bracketed markers removed by the cleaner: 0 in the first script, 0 in the redraft.
 
+Video: https://youtu.be/O_AzicaV_Cw
