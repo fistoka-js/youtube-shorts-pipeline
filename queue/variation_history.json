@@ -180,5 +180,12 @@
     "narrative_structure": "question-led: structure the whole video as a chain of questions, each answered before raising the next",
     "outro_treatment": "plain subscribe CTA with no extra framing",
     "visual_treatment": "diagram-and-data: lean into the upper end of the allowed abstract/diagram prompt ratio - more anatomical diagrams, data visualizations, and explanatory graphics than usual"
+  },
+  {
+    "niche": "science",
+    "intro_style": "stakes-first: open by explaining why this fact matters before revealing it",
+    "narrative_structure": "chronological: walk through how/why something developed over time, in order",
+    "outro_treatment": "direct question to the audience inviting a comment",
+    "visual_treatment": "stock-footage-led: maximize real subject footage, keep abstract/diagram prompts to the bare minimum needed"
   }
 ]
