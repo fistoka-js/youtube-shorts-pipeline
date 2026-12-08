@@ -57,3 +57,4 @@ Every October, something happens that you've felt your whole life — but never 
 
 Bracketed markers removed by the cleaner: 0 in the first script, 0 in the redraft.
 
+Video: https://youtu.be/LW2QC28BnEI
