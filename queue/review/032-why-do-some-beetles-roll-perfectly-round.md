@@ -82,3 +82,4 @@ Most people think dung beetles just wander randomly with their poop balls. That'
 
 Bracketed markers removed by the cleaner: 0 in the first script, 0 in the redraft.
 
+Video: https://youtu.be/VgmsPLmm4xQ
