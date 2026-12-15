@@ -88,3 +88,4 @@ Salt water and fresh water meeting creates one of the most powerful natural forc
 
 Bracketed markers removed by the cleaner: 0 in the first script, 0 in the redraft.
 
+Video: https://youtu.be/waOGeCbWJw4
