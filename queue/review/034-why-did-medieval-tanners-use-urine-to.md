@@ -74,3 +74,4 @@ Why did medieval tanners soak animal hides in human urine — and why did it act
 
 Bracketed markers removed by the cleaner: 0.
 
+Video: https://youtu.be/Lcy9M3C21nQ
