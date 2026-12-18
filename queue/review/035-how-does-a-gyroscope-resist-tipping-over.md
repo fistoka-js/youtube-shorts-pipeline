@@ -62,3 +62,4 @@ Before GPS existed, ships, planes, and missiles navigated using a spinning wheel
 
 Bracketed markers removed by the cleaner: 0.
 
+Video: https://youtu.be/tcfxfsdSuSQ
