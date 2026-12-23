@@ -8,22 +8,20 @@ Topic: why do bears rub their backs against specific trees
 - Error: none
 
 ## Claims checked (final audit)
-- simplified: Bears rub against trees just to scratch an itch (Note: Scratching is listed in the research as one real reason, but the script frames it as a misconception rather than a partial truth.)
-- supported: Bears have scent glands on their face, neck, and back (Note: Research specifically states scent glands are located on the face, neck, and back.)
-- supported: Bears deposit a chemical signature when rubbing trees (Note: Research confirms bears deposit their unique chemical signature onto the bark when rubbing.)
-- supported: The scent encodes a bear's sex (Note: Research states scent contains information about sex, reproductive status, and dominance.)
-- supported: The scent encodes a bear's dominance (Note: Research explicitly lists dominance as information communicated through scent marking.)
-- supported: The scent encodes a bear's reproductive status (Note: Research confirms reproductive status is part of the chemical information deposited.)
-- supported: Bears return to the same rub trees repeatedly (Note: Research refers to 'rub trees' as specific trees chosen repeatedly by bears for this purpose.)
-- supported: Multiple individuals build up layers of scent on the same trees (Note: Research describes rub trees as specific trees used by bears for scent marking, implying shared use, consistent with this claim; general knowledge also supports it.)
-- supported: Rubbing helps bears coat themselves in tree sap and resin to repel disease-carrying ticks (Note: Research states rubbing may help bears repel disease-transmitting ticks via resin or sap.)
+- supported: Bears have specialized scent glands on their face, neck, and back. (Note: Research data explicitly states scent glands are located on the face, neck, and back of grizzly bears.)
+- supported: Bears deposit a unique chemical signature into the bark of a rub tree. (Note: Research data confirms bears deposit their unique chemical signature onto the bark when rubbing.)
+- supported: The chemical signature broadcasts the bear's sex, dominance, and reproductive status. (Note: Research data confirms the scent contains information about sex, reproductive status, and dominance.)
+- supported: A specific tree used for rubbing is called a rub tree. (Note: Research data explicitly uses the term 'rub trees' for specific trees chosen by bears for this purpose.)
+- supported: Tree resin bears pick up may repel disease-carrying ticks. (Note: Research data states rubbing with resin or sap may help bears repel disease-transmitting ticks.)
+- simplified: Bears would have no way to know who's nearby, how dominant they are, or whether a rival male is competing for the same territory without this behavior. (Note: Bears use multiple senses including smell and hearing for awareness; this overstates the exclusivity of tree-rubbing for such information.)
+- supported: Bears have been running this system for thousands of years. (Note: General knowledge: bear scent-marking is an ancient evolved behavior, widely accepted and not contradicted by research.)
 
 ## Simplifications (for your eyes)
-- simplified: Bears rub against trees just to scratch an itch (Note: Scratching is listed in the research as one real reason, but the script frames it as a misconception rather than a partial truth.)
+- simplified: Bears would have no way to know who's nearby, how dominant they are, or whether a rival male is competing for the same territory without this behavior. (Note: Bears use multiple senses including smell and hearing for awareness; this overstates the exclusivity of tree-rubbing for such information.)
 
 ## Final script
 ```text
-Most people think bears rub against trees just to scratch an itch. That's wrong. So why do they actually do it? Bears have scent glands on their face, neck, and back. When they rub against a specific tree, they're depositing a chemical signature packed with information. What kind of information? Their sex, their dominance, even their reproductive status — all encoded in a single rub. So other bears are essentially reading a message left on the bark. But wait — why the same trees? Bears return to the same rub trees repeatedly, building up layers of scent from multiple individuals. It becomes a living bulletin board for the whole local population. And here's where it gets even wilder — rubbing may also help bears coat themselves in tree sap and resin, which can repel disease-carrying ticks. So one behavior solves two completely different problems at once. That itch bears are scratching? It turns out it's part of one of nature's most sophisticated communication systems. Follow for more science.
+Imagine a massive grizzly bear in a dense forest, slowly backing up to a rough pine tree and rubbing its spine against the bark. What if that moment wasn't just scratching an itch — but actually sending a message? Without this behavior, bears would be flying blind. No way to know who's nearby, how dominant they are, or whether a rival male is competing for the same territory. Here's what's actually happening. Bears have specialized scent glands on their face, neck, and back. When they rub a specific tree — called a rub tree — they deposit a unique chemical signature into the bark. That signature broadcasts their sex, dominance, and even reproductive status to every bear that passes by. It's like leaving a detailed ID card nailed to a post. And it gets wilder — that tree resin they pick up? It may actually repel disease-carrying ticks. One behavior. Two survival functions. Bears have been running this system for thousands of years, and we're only just reading the messages. Subscribe for discoveries that blow your mind.
 ```
 
 ## Research sources
@@ -65,7 +63,7 @@ When a bear rubs its back against these trees, it both marks its...
 
 ## Raw script as the model first returned it (before cleaning)
 ```text
-Most people think bears rub against trees just to scratch an itch. That's wrong. So why do they actually do it? Bears have scent glands on their face, neck, and back. When they rub against a specific tree, they're depositing a chemical signature packed with information. What kind of information? Their sex, their dominance, even their reproductive status — all encoded in a single rub. So other bears are essentially reading a message left on the bark. But wait — why the same trees? Bears return to the same rub trees repeatedly, building up layers of scent from multiple individuals. It becomes a living bulletin board for the whole local population. And here's where it gets even wilder — rubbing may also help bears coat themselves in tree sap and resin, which can repel disease-carrying ticks. So one behavior solves two completely different problems at once. That itch bears are scratching? It turns out it's part of one of nature's most sophisticated communication systems. Follow for more science.
+Imagine a massive grizzly bear in a dense forest, slowly backing up to a rough pine tree and rubbing its spine against the bark. What if that moment wasn't just scratching an itch — but actually sending a message? Without this behavior, bears would be flying blind. No way to know who's nearby, how dominant they are, or whether a rival male is competing for the same territory. Here's what's actually happening. Bears have specialized scent glands on their face, neck, and back. When they rub a specific tree — called a rub tree — they deposit a unique chemical signature into the bark. That signature broadcasts their sex, dominance, and even reproductive status to every bear that passes by. It's like leaving a detailed ID card nailed to a post. And it gets wilder — that tree resin they pick up? It may actually repel disease-carrying ticks. One behavior. Two survival functions. Bears have been running this system for thousands of years, and we're only just reading the messages. Subscribe for discoveries that blow your mind.
 ```
 
 Bracketed markers removed by the cleaner: 0.
