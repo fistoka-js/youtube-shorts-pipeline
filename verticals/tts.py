@@ -53,17 +53,18 @@ async def _edge_tts_generate(text: str, voice: str, output_path: Path, rate: str
 
 
 # Edge TTS retry settings. Edge sometimes fails for a moment (e.g. "No audio was received"),
-# so it is tried again: wait 2 seconds before attempt 2 and 5 seconds before attempt 3.
+# so it is tried again: wait 10 seconds before attempt 2 and 30 seconds before attempt 3.
 EDGE_MAX_ATTEMPTS = 3
-EDGE_RETRY_WAITS = (2, 5)
+EDGE_RETRY_WAITS = (10, 30)
 EDGE_MIN_AUDIO_BYTES = 1000
 
 
 def _generate_edge_tts(script: str, out_dir: Path, lang: str, voice_override: str = "") -> Path:
     """Generate voiceover via Edge TTS (free Microsoft voices).
 
-    Makes up to EDGE_MAX_ATTEMPTS attempts. An attempt fails if Edge raises an error
+    Makes up to EDGE_MAX_ATTEMPTS attempts per voice. An attempt fails if Edge raises an error
     or leaves no usable audio file behind.
+    If the chosen voice fails them all, the language's default voice gets the same number of attempts.
     """
     import asyncio
 
@@ -72,44 +73,57 @@ def _generate_edge_tts(script: str, out_dir: Path, lang: str, voice_override: st
 
     log(f"Generating {lang} voiceover via Edge TTS (voice: {voice})...")
 
-    last_error = ""
-    for attempt in range(1, EDGE_MAX_ATTEMPTS + 1):
-        if attempt > 1:
-            time.sleep(EDGE_RETRY_WAITS[attempt - 2])
-        out_path.unlink(missing_ok=True)  # remove any leftover file from the last attempt
-        try:
-            # Handle event loop — works whether called from sync or async context
-            try:
-                loop = asyncio.get_running_loop()
-                # Already in an async context, create a new thread
-                import concurrent.futures
-                with concurrent.futures.ThreadPoolExecutor() as pool:
-                    future = pool.submit(
-                        asyncio.run,
-                        _edge_tts_generate(script, voice, out_path)
-                    )
-                    future.result(timeout=60)
-            except RuntimeError:
-                # No running loop, safe to use asyncio.run
-                asyncio.run(_edge_tts_generate(script, voice, out_path))
+    voices = [voice]
+    backup = EDGE_VOICES.get(lang[:2])
+    if backup and backup != voice:
+        voices.append(backup)
 
-            if not out_path.exists():
-                raise RuntimeError("audio file missing")
-            size = out_path.stat().st_size
-            if size < EDGE_MIN_AUDIO_BYTES:
-                raise RuntimeError(f"audio file too small ({size} bytes)")
-        except Exception as e:
-            last_error = str(e) or type(e).__name__
-            log(f"Edge TTS attempt {attempt}/{EDGE_MAX_ATTEMPTS} failed: {last_error}")
-        else:
-            log(f"Edge TTS voiceover saved: {out_path.name}")
-            return out_path
+    last_error = ""
+    for voice in voices:
+        note = ""
+        if voice != voices[0]:
+            note = f" (backup voice {voice})"
+            log(f"Edge TTS voice {voices[0]} failed all {EDGE_MAX_ATTEMPTS} attempts. "
+                f"Using backup voice {voice}...")
+        for attempt in range(1, EDGE_MAX_ATTEMPTS + 1):
+            if attempt > 1:
+                time.sleep(EDGE_RETRY_WAITS[attempt - 2])
+            out_path.unlink(missing_ok=True)  # remove any leftover file from the last attempt
+            try:
+                # Handle event loop — works whether called from sync or async context
+                try:
+                    loop = asyncio.get_running_loop()
+                    # Already in an async context, create a new thread
+                    import concurrent.futures
+                    with concurrent.futures.ThreadPoolExecutor() as pool:
+                        future = pool.submit(
+                            asyncio.run,
+                            _edge_tts_generate(script, voice, out_path)
+                        )
+                        future.result(timeout=60)
+                except RuntimeError:
+                    # No running loop, safe to use asyncio.run
+                    asyncio.run(_edge_tts_generate(script, voice, out_path))
+
+                if not out_path.exists():
+                    raise RuntimeError("audio file missing")
+                size = out_path.stat().st_size
+                if size < EDGE_MIN_AUDIO_BYTES:
+                    raise RuntimeError(f"audio file too small ({size} bytes)")
+            except Exception as e:
+                last_error = str(e) or type(e).__name__
+                log(f"Edge TTS attempt {attempt}/{EDGE_MAX_ATTEMPTS} failed: {last_error}")
+            else:
+                log(f"Edge TTS voiceover saved: {out_path.name}{note}")
+                return out_path
 
     excerpt = script[:60].replace("\r", " ").replace("\n", " ")
     log(f'Edge TTS gave up on a {len(script)}-character text, starting: "{excerpt}"')
-    raise RuntimeError(
-        f"Edge TTS failed after {EDGE_MAX_ATTEMPTS} attempts (last error: {last_error})"
-    )
+    tried = f"{EDGE_MAX_ATTEMPTS} attempts"
+    if len(voices) > 1:
+        tried += f" with {voices[0]} and {EDGE_MAX_ATTEMPTS} with backup voice {voices[1]}"
+    # Cause goes first: run.py cuts the stored error at 200 characters.
+    raise RuntimeError(f"Edge TTS failed (last error: {last_error}) after {tried}")
 
 
 # ─────────────────────────────────────────────────────
