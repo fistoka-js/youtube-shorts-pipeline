@@ -79,3 +79,4 @@ Why do bears always rub their backs against the same trees? It's not random — 
 
 Bracketed markers removed by the cleaner: 0 in the first script, 0 in the redraft.
 
+Video: https://youtu.be/CrW2jL5C3A0
