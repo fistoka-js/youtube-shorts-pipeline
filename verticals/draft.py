@@ -21,6 +21,10 @@ from .music import clean_video_mood
 FALLBACK_BROLL_PROMPT_COUNT = 12
 # The most b-roll prompts kept from a draft; extra prompts are dropped.
 MAX_BROLL_PROMPTS = 20
+DESCRIPTION_RULE = (
+    '- The "youtube_description" field has no em dashes, no URLs, no link placeholders '
+    "and no square-bracketed text"
+)
 
 
 def _call_claude(prompt: str, max_tokens: int = 3000) -> str:
@@ -205,6 +209,7 @@ RULES:
 - Keep every prompt concrete and photographic: a specific subject, setting, and mood \u2014 not abstract concepts
 - The "script" field contains ONLY the words to be spoken aloud: no square-bracket notes, no [B-ROLL: ...] markers, no stage directions or visual cues. All visuals belong in broll_prompts
 - MUSIC MOOD: set "music_mood" to the one word that fits the video's overall feel. Use cosmic for calm wonder and big-picture space or nature facts, mysterious for dark, strange or unsettling topics, hopeful for uplifting or inspiring topics, quirky for funny, odd or gross topics. Use exactly one of these four words, lowercase
+{DESCRIPTION_RULE}
 Output JSON exactly:
 {{
   "script": "...",
@@ -430,6 +435,9 @@ SHORTS_CUTPOINTS:
   the single section that comes closest to a complete, satisfying
   standalone arc on its own rather than forcing multiple sections together.
 - Reference the span by section id
+
+DESCRIPTION RULE:
+{DESCRIPTION_RULE}
 
 Output JSON exactly:
 {{

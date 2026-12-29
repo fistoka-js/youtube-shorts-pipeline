@@ -85,3 +85,103 @@ def test_network_error_before_insert_completes_is_retried(fake_upload):
     assert url == f"https://youtu.be/{FAKE_ID}"
     assert fake_upload.service.videos.return_value.insert.call_count == 2
     assert fake_upload.sleep.call_count == 1
+
+
+def _sent_description(env, description, **extra):
+    """Uploads a draft with this description and returns what was passed to insert."""
+    _set_chunk_results(env, [(None, {"id": FAKE_ID})])
+    draft = {**DRAFT, "youtube_description": description, **extra}
+    upload_to_youtube(Path("fake_video.mp4"), draft, None, "en", None)
+    return env.service.videos.return_value.insert.call_args.kwargs["body"]["snippet"]["description"]
+
+
+_LAVA = (
+    "Every second, Hawaii's coastline is literally growing \u2014 and it's because of one of "
+    "nature's most dramatic reactions. When lava at over 1,100\u00b0C hits cold ocean water, the "
+    "results are explosive, beautiful, and world-building. Watch to see how fire and sea have "
+    "built entire island chains over thousands of years.\n"
+    "\n"
+    "\U0001f4cc Subscribe for more mind-blowing science: [your link here]\n"
+    "\n"
+    "#Volcano #Lava #Science #Hawaii #NatureFacts #ScienceShorts"
+)
+
+
+def test_description_lava_example_is_cleaned(fake_upload):
+    assert _sent_description(fake_upload, _LAVA) == _LAVA.replace(
+        " \u2014 ", ", ").replace(": [your link here]", "")
+
+
+def test_description_with_chapters_is_cleaned(fake_upload):
+    chapters = [
+        {"start_seconds": 0, "heading": "The hook"},
+        {"start_seconds": 75, "heading": "Lava \u2014 meets sea"},
+        {"start_seconds": 3700, "heading": "Years 10\u201320"},
+    ]
+    sent = _sent_description(fake_upload, "Intro: https://example.com/a\n", chapters=chapters)
+    assert sent == "Intro\n\n0:00 The hook\n1:15 Lava, meets sea\n1:01:40 Years 10-20"
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("Read [our guide](https://example.com/g) today.", "Read our guide today."),
+    ("Visit https://example.com/x for more.", "Visit for more."),
+    ("See www.example.org.", "See."),
+    ("Great facts (https://en.wikipedia.org/wiki/Lava_(geology)).", "Great facts."),
+    ("Watch youtube.com/@made-up, youtu.be/abc123 or bit.ly/xyz now", "Watch or now"),
+    ("Top\n\U0001f449 https://example.com\n#Lava", "Top\n#Lava"),
+    ("Subscribe \u2014 [link]", "Subscribe"),
+    ("See abc.net.au/news/x for more", "See for more"),
+    ("-https://example.com\n#Lava", "#Lava"),
+    ("Source: nasa.gov", "Source"),
+    ("[Subscribe] Lava is hot [link", "Lava is hot link"),
+    ("It grows\u2014fast \u2013 really", "It grows, fast, really"),
+    ("10\u201320 or 10\u201420, 3\u20134 km", "10-20 or 10-20, 3-4 km"),
+    ("\u2014 Lava\nHot \u2014\nSea \u2013ish", "- Lava\nHot -\nSea -ish"),
+    ("Read more at bbc.co.uk today", "Read more at today"),
+    ("Follow linktr.ee for more", "Follow for more"),
+    ("Join discord.gg now", "Join now"),
+    ("Try example.ai or example.io", "Try or"),
+    ("Visit ox.ac.uk, t.me or gov.uk today", "Visit or today"),
+    ("Links at lnk.bio now", "Links at now"),
+    # no punctuation left dangling where a link or placeholder was removed
+    ("\U0001f4cc Subscribe for more science: [your link here]!", "\U0001f4cc Subscribe for more science!"),
+    ("Subscribe for more: [link].", "Subscribe for more."),
+    ("Subscribe for more: [your link here] \U0001f514", "Subscribe for more \U0001f514"),
+    ("\U0001f4cc Subscribe for more: [your link here] | New videos daily",
+     "\U0001f4cc Subscribe for more | New videos daily"),
+    ("Watch the full video: https://youtu.be/abc \U0001f440", "Watch the full video \U0001f440"),
+    ("Learn more: https://example.com.", "Learn more."),
+    ("Sources: https://a.gov, https://b.gov, https://c.gov", "Sources"),
+    ("Follow us: @x \u2022 https://a.com \u2022 https://b.com", "Follow us: @x"),
+    ("Visit our site, https://a.com, today.", "Visit our site, today."),
+    ("See (https://a.com, https://b.com).", "See."),
+    ("Fact \u2014 [citation needed].", "Fact."),
+    ("Follow us on Instagram: [link] and TikTok: [link]", "Follow us on Instagram and TikTok"),
+    ("Subscribe: [https://x.com]", "Subscribe"),
+    ("Source: (https://x.com)", "Source"),
+    ("Subscribe [link]now", "Subscribe now"),
+    ("https://x.com - NASA video", "NASA video"),
+    # no space added inside brackets or quotes
+    ("Lava (https://nasa.gov for more) is hot", "Lava (for more) is hot"),
+    ('He said "[link] is great"', 'He said "is great"'),
+    ("word[link]word", "word word"),
+    # punctuation the author wrote elsewhere on the line stays
+    ("Three facts: one, two... see https://x.com", "Three facts: one, two... see"),
+    ("At 10:30, live: https://x.com", "At 10:30, live"),
+    ("0:00 Heading: https://x.com", "0:00 Heading"),
+    ("[note] Three facts:", "Three facts:"),
+    # ordinary text that must stay
+    ("0:00 Heading", ) * 2,
+    ("e.g. 9 a.m. in the U.S. at sea.It's hot.It is hot.Me too", ) * 2,
+    ("That gas.CO is in the current.AC motor", ) * 2,
+])
+def test_description_rules(fake_upload, raw, expected):
+    assert _sent_description(fake_upload, raw) == expected
+
+
+def test_description_without_links_or_dashes_is_unchanged(fake_upload):
+    clean = (
+        "Three facts:\n\n\nIt is 1.5 km deep, e.g. at sea.It's hot.  \n"
+        "0:00 Heading\n\U0001f30b #Lava #Science\n"
+    )
+    assert _sent_description(fake_upload, clean) == clean

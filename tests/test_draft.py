@@ -3,7 +3,34 @@
 import json
 from unittest.mock import patch, MagicMock
 
-from verticals.draft import generate_draft, FALLBACK_BROLL_PROMPT_COUNT, MAX_BROLL_PROMPTS
+from verticals.draft import (
+    generate_draft, generate_long_form_draft, FALLBACK_BROLL_PROMPT_COUNT, MAX_BROLL_PROMPTS,
+)
+
+DESCRIPTION_RULE = (
+    '- The "youtube_description" field has no em dashes, no URLs, no link placeholders '
+    "and no square-bracketed text"
+)
+
+
+@patch("verticals.draft.record_variation")
+@patch("verticals.draft.research_topic", return_value="research")
+@patch("verticals.draft._call_claude")
+def test_shorts_prompt_has_description_rule(mock_claude, mock_research, mock_record):
+    mock_claude.return_value = json.dumps({"script": "s", "broll_prompts": ["p1"]})
+    generate_draft("Test")
+    assert DESCRIPTION_RULE in mock_claude.call_args_list[0][0][0]
+
+
+@patch("verticals.draft.record_variation")
+@patch("verticals.draft.research_topic", return_value="research")
+@patch("verticals.draft.call_llm")
+def test_long_form_prompt_has_description_rule(mock_llm, mock_research, mock_record):
+    mock_llm.return_value = json.dumps({"sections": [
+        {"id": "s1", "heading": "h", "narration": "n", "broll_prompts": ["p1"]}
+    ]})
+    generate_long_form_draft("Test")
+    assert DESCRIPTION_RULE in mock_llm.call_args_list[0][0][0]
 
 
 class TestGenerateDraft:

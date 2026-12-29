@@ -1,10 +1,57 @@
 """YouTube API upload + thumbnail + captions."""
 
+import re
 from pathlib import Path
 
 from .config import get_youtube_token_path, write_secret_file
 from .log import log
 from .retry import with_retry
+from .script_clean import strip_script_markers
+
+_MD_LINK = re.compile(r"\[([^\[\]\n]*)\]\((?:\([^()\s]*\)|[^()\s])*\)")
+# Rest of a URL: balanced parentheses allowed, never ends on sentence punctuation.
+_URL_TAIL = r"(?:\([^\s()]*\)|[^\s<>()\[\]\u2013\u2014])*(?<![.,;:!?'\"])"
+# Explicit endings only: "any two letters" would eat "e.g." or "hot.It".
+_ENDINGS = (
+    r"(?:(?:com|org|net|gov|edu)(?:\.[a-z]{2})?|(?:co|ac)\.[a-z]{2}"
+    r"|ai|io|gg|ee|ly|tv|gl|dev|xyz|info|biz|bio)"
+)
+_URL = re.compile(
+    r"(?:https?://|\bwww\.)" + _URL_TAIL
+    + r"|(?<![\w@.-])(?:(?:[a-z0-9-]+\.)+(?:"
+    + _ENDINGS + r"(?![\w-])(?:/" + _URL_TAIL + r")?"
+    + r"|[a-z]{2,}/" + _URL_TAIL + r")"
+    # Whole domains whose ending is too word-like to list above.
+    + r"|(?:t\.me|t\.co|wa\.me|youtu\.be|redd\.it|amzn\.to|gov\.uk)(?![\w-]))",
+    re.IGNORECASE,
+)
+# Removed links and [placeholders] are marked "[]"; these separators go with them.
+_SEP = r" \t,;:|\-\u2022\u00b7\u2013\u2014"
+_PLACEHOLDER = re.compile(r"\[[^\[\]\n]*\]")
+_BRACKETED_MARKS = re.compile(rf"\([{_SEP}]*(?:\[\][{_SEP}]*)+\)")
+_LEADING_MARKS = re.compile(rf"^[ \t]*(?:\[\][{_SEP}]*)+")
+# The lookbehind keeps a line's own bullet, and keeps this linear on long input.
+_SEP_BEFORE_MARK = re.compile(rf"(?<=[^{_SEP}])[{_SEP}]+\[\]")
+
+
+def _clean_description(text: str) -> str:
+    """Removes links, [placeholders] and em/en dashes from a video description."""
+    lines = []
+    for raw in text.splitlines(keepends=True):
+        line = raw.rstrip("\r\n")
+        ending = raw[len(line):]
+        marked = _URL.sub("[]", _PLACEHOLDER.sub("[]", _MD_LINK.sub(r"\1", line)))
+        marked = _LEADING_MARKS.sub("[]", _BRACKETED_MARKS.sub("[]", marked))
+        # strip_script_markers removes the marks and tidies the spacing around them.
+        cleaned = strip_script_markers(_SEP_BEFORE_MARK.sub(" []", marked))[0]
+        if cleaned != line and not re.search(r"\w", cleaned):
+            continue
+        # Number ranges first, then dashes between words, then whatever is left.
+        cleaned = re.sub(r"(?<=\d)([ \t]*)[\u2013\u2014]([ \t]*)(?=\d)", r"\1-\2", cleaned)
+        cleaned = re.sub(
+            r"(?<=[^\s.,;:!?])(?:[ \t]*\u2014[ \t]*|[ \t]+\u2013[ \t]+)(?=\S)", ", ", cleaned)
+        lines.append(re.sub(r"[\u2013\u2014]", "-", cleaned) + ending)
+    return "".join(lines)
 
 
 class UploadResponseError(Exception):
@@ -121,6 +168,8 @@ def upload_to_youtube(
             timestamp = f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
             chapter_lines.append(f"{timestamp} {ch['heading']}")
         description = description.rstrip() + "\n\n" + "\n".join(chapter_lines)
+
+    description = _clean_description(description)
 
     body = {
         "snippet": {
