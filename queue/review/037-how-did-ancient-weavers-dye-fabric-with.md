@@ -81,3 +81,4 @@ The most expensive color in the ancient world didn't come from a plant or a mine
 
 Bracketed markers removed by the cleaner: 0 in the first script, 0 in the redraft.
 
+Video: https://youtu.be/K4zCrj2kGRM
