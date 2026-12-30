@@ -89,3 +89,4 @@ If you've ever hit your head hard, you know how dangerous that can be. So why do
 
 Bracketed markers removed by the cleaner: 0 in the first script, 0 in the redraft.
 
+Video: https://youtu.be/bTiDBO8Pll0
