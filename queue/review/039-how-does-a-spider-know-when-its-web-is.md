@@ -79,3 +79,4 @@ Most people think spiders use their eyes to hunt. That's wrong. Most spiders are
 
 Bracketed markers removed by the cleaner: 0 in the first script, 0 in the redraft.
 
+Video: https://youtu.be/HKOcmK2ojvQ
