@@ -121,6 +121,7 @@ jobs:
         if: always()
         # Never fails the run: the video is already on YouTube.
         continue-on-error: true
+        timeout-minutes: 10   # a hung upload must not use up the job's 45 minutes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
