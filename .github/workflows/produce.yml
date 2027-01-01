@@ -9,7 +9,7 @@ on:
 # The run commits and pushes queue changes back to the branch (contents: write), and the last step
 # opens or closes the "Queue low: add topics" issue (issues: write).
 permissions:
-  contents: write
+  contents: write   # also creates the review-copy draft releases
   issues: write
 
 # One run at a time: a second run waits for the first to finish (including its
@@ -96,6 +96,9 @@ jobs:
           "
 
       - name: Run queue orchestrator
+        env:
+          # The upload keeps a copy of the video here for the review-copy step below.
+          REVIEW_COPY_DIR: ${{ runner.temp }}/review-copies
         run: |
           # run.py commits a claim on the queue file before uploading, so it needs a git identity.
           git config user.name "github-actions[bot]"
@@ -113,6 +116,43 @@ jobs:
           git pull --rebase origin ${{ github.ref_name }}
           # Push the queue commit to the branch.
           git push
+
+      - name: Keep a review copy as a draft release
+        if: always()
+        # Never fails the run: the video is already on YouTube.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REVIEW_COPY_DIR: ${{ runner.temp }}/review-copies
+        run: |
+          # Draft releases only, never published. Only the .mp4 and .json of each pair are attached.
+          failed=""
+          for json in "$REVIEW_COPY_DIR"/*.json; do
+            id="${json##*/}"
+            id="${id%.json}"
+            video="$REVIEW_COPY_DIR/$id.mp4"
+            if [ ! -f "$json" ] || [ ! -f "$video" ]; then continue; fi
+            tag="review-$id"
+            saved=""
+            for attempt in 1 2 3; do
+              if [ "$attempt" -gt 1 ]; then
+                sleep 10
+                # Delete a half-made draft from the last try. A published release is left alone.
+                if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = "true" ]; then
+                  gh release delete "$tag" --yes || echo "Could not delete the half-made draft $tag."
+                fi
+              fi
+              if gh release create "$tag" --draft --title "Review copy $id" --notes "Copy of an uploaded video, kept for review. Do not publish." "$video" "$json"; then
+                echo "Saved draft release $tag."
+                saved=1
+                break
+              fi
+              echo "Draft release $tag: attempt $attempt of 3 failed."
+            done
+            if [ -z "$saved" ]; then failed="$failed $id"; fi
+          done
+          if [ -n "$failed" ]; then echo "::warning::Review copy not saved as a draft release for:$failed"; fi
 
       - name: Warn if the queue is low
         if: always()

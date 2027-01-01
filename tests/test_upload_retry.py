@@ -5,6 +5,7 @@ The token path, the credentials loader, the Google client, and time.sleep are al
 replaced with fakes.
 """
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -185,3 +186,52 @@ def test_description_without_links_or_dashes_is_unchanged(fake_upload):
         "0:00 Heading\n\U0001f30b #Lava #Science\n"
     )
     assert _sent_description(fake_upload, clean) == clean
+
+
+def _upload_with_video(env, video_path, draft=None, thumbnail=None):
+    _set_chunk_results(env, [(None, {"id": FAKE_ID})])
+    return upload_to_youtube(video_path, draft or DRAFT, None, "en", thumbnail)
+
+
+def test_review_copy_has_video_and_exactly_what_youtube_got(fake_upload, monkeypatch):
+    video = fake_upload.tmp / "made.mp4"
+    video.write_bytes(b"made-up video bytes")
+    out = fake_upload.tmp / "not" / "there" / "yet"
+    monkeypatch.setenv("REVIEW_COPY_DIR", str(out))
+    draft = {**DRAFT, "youtube_title": "T\u00e9" * 80,
+             "youtube_description": "Lava \u2014 hot: https://example.com\n\U0001f30b"}
+
+    _upload_with_video(fake_upload, video, draft, _BrokenPath())
+
+    sent = fake_upload.service.videos.return_value.insert.call_args.kwargs["body"]["snippet"]
+    assert len(sent["title"]) == 100
+    assert sent["description"] == "Lava, hot\n\U0001f30b"
+    assert (out / f"{FAKE_ID}.mp4").read_bytes() == b"made-up video bytes"
+    assert json.loads((out / f"{FAKE_ID}.json").read_text(encoding="utf-8")) == {
+        "id": FAKE_ID, "link": f"https://youtu.be/{FAKE_ID}",
+        "title": sent["title"], "description": sent["description"]}
+    assert sorted(p.name for p in out.iterdir()) == [f"{FAKE_ID}.json", f"{FAKE_ID}.mp4"]
+
+
+def test_no_review_copy_without_the_env_var(fake_upload, monkeypatch):
+    video = fake_upload.tmp / "made.mp4"
+    video.write_bytes(b"x")
+    monkeypatch.delenv("REVIEW_COPY_DIR", raising=False)
+    monkeypatch.chdir(fake_upload.tmp)
+
+    _upload_with_video(fake_upload, video)
+
+    assert [p.name for p in fake_upload.tmp.iterdir()] == ["made.mp4"]
+
+
+def test_review_copy_failure_does_not_raise_or_insert_again(fake_upload, monkeypatch):
+    out = fake_upload.tmp / "out"
+    monkeypatch.setenv("REVIEW_COPY_DIR", str(out))
+
+    url = _upload_with_video(fake_upload, fake_upload.tmp / "missing.mp4")
+
+    assert url == f"https://youtu.be/{FAKE_ID}"
+    assert fake_upload.service.videos.return_value.insert.call_count == 1
+    fake_upload.sleep.assert_not_called()
+    assert not (out / f"{FAKE_ID}.json").exists()
+    assert "Review copy failed" in upload_module.log.call_args_list[-1].args[0]

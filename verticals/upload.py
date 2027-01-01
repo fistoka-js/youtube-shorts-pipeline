@@ -1,6 +1,9 @@
 """YouTube API upload + thumbnail + captions."""
 
+import json
+import os
 import re
+import shutil
 from pathlib import Path
 
 from .config import get_youtube_token_path, write_secret_file
@@ -76,6 +79,26 @@ def _log_quietly(message: str) -> None:
         log(message)
     except Exception:
         pass
+
+
+def _save_review_copy(video_id: str, video_path: Path, snippet: dict) -> None:
+    """Keeps the video and the sent title and description in REVIEW_COPY_DIR, if set.
+    Runs after the video exists, so nothing here may raise."""
+    try:
+        folder = os.environ.get("REVIEW_COPY_DIR")
+        if not folder:
+            return
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(video_path, folder / f"{video_id}.mp4")
+        info = {"id": video_id, "link": f"https://youtu.be/{video_id}",
+                "title": snippet["title"], "description": snippet["description"]}
+        # The json goes last and appears whole: a json means a complete pair.
+        part = folder / f"{video_id}.json.part"
+        part.write_bytes(json.dumps(info, ensure_ascii=False).encode("utf-8"))
+        part.replace(folder / f"{video_id}.json")
+    except Exception as e:
+        _log_quietly(f"Review copy failed, but the video is uploaded: {e}")
 
 
 def _finish_after_insert(youtube, video_id: str, srt_path: Path, lang: str, thumbnail_path: Path) -> None:
@@ -196,5 +219,6 @@ def upload_to_youtube(
     url = f"https://youtu.be/{video_id}"
     _log_quietly(f"Uploaded: {url}")
 
+    _save_review_copy(video_id, video_path, body["snippet"])
     _finish_after_insert(youtube, video_id, srt_path, lang, thumbnail_path)
     return url

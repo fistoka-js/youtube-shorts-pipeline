@@ -545,6 +545,7 @@ class TestWorkflowFile(unittest.TestCase):
             "Write API keys to config",
             "Run queue orchestrator",
             "Commit queue state changes",
+            "Keep a review copy as a draft release",
             "Warn if the queue is low",
         ])
 
@@ -618,7 +619,7 @@ class TestWorkflowFile(unittest.TestCase):
 
     def test_warn_step_is_last_after_push_and_never_fails_run(self):
         steps = self.data["jobs"]["produce"]["steps"]
-        self.assertEqual(steps[-2]["name"], "Commit queue state changes")
+        self.assertEqual(steps[-3]["name"], "Commit queue state changes")
         warn = steps[-1]
         self.assertEqual(warn["name"], "Warn if the queue is low")
         self.assertEqual(warn["if"], "always()")

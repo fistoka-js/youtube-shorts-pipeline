@@ -427,6 +427,7 @@ The "Produce video from queue" workflow runs by itself on **Monday, Wednesday an
 
 - Each scheduled run makes one video from the next topic in the queue.
 - Scheduled runs can start several minutes late.
+- Each run also keeps the finished video, with its title and description, as a draft release tagged `review-<video id>`, which is not listed for the public. Nothing deletes these drafts, so remove old ones by hand.
 - If the queue is empty, a scheduled run does nothing, finishes green, and opens the "Queue low: add topics" issue when fewer than 3 topics are waiting.
 
 **To pause it:** on github.com, open **Actions**, click **Produce video from queue**, click the three-dot menu, and choose **Disable workflow**. To turn it back on, use the same menu and choose **Enable workflow**. You can also comment out the `schedule:` and `- cron:` lines in `.github/workflows/produce.yml` (put `#` in front of each) and commit.
